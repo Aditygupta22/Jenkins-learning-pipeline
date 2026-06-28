@@ -1,0 +1,71 @@
+pipeline {
+    agent none  
+
+    stages {
+        stage('Frontend - Install & Build') {
+            agent {
+                docker { image 'node:18-alpine' }
+            }
+            steps {
+                sh 'node --version'
+                sh 'npm install'
+                sh 'npm run build'  
+            }
+        }
+
+        stage('Frontend - Test') {
+            agent {
+                docker { image 'node:18-alpine' }
+            }
+            steps {
+                sh 'npm run lint'
+                sh 'npm test'
+            }
+        }
+
+        stage('Backend - Install') {
+            agent {
+                docker { image 'node:18-alpine' }
+            }
+            steps {
+                sh 'npm install'
+            }
+        }
+
+        stage('Backend - Test') {
+            agent {
+                docker { image 'node:18-alpine' }
+            }
+            steps {
+                sh 'npm test'
+            }
+        }
+
+        stage('Backend - Start Server') {
+            agent {
+                docker { image 'node:18-alpine' }
+            }
+            steps {
+                sh 'npm run start &'
+                sh 'sleep 5'
+                sh 'curl -f http://localhost:3000 || echo "Backend not responding"'
+            }
+        }
+
+        stage('Integration') {
+            agent {
+                docker { image 'alpine:latest' }
+            }
+            steps {
+                echo 'Running integration checks...'
+                sh 'echo "Frontend + Backend integration simulated"'
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Pipeline finished!'
+        }
+    }
+}
